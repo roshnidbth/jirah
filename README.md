@@ -8,7 +8,7 @@ Patram 1.5 reads a document and fills in a form. **Jirah** (Hindi for *cross-exa
 
 It is made for the desk where one wrong digit matters: an operator at a Common Service Centre or block office who types passbooks, certificates and bills into government portals. Track 3, "Zero silent errors", of the Patram Innovision Hackathon.
 
-**[Demo](https://roshnidbth.github.io/jirah/demo/)** · **[Write-up, 2 pages](writeup/jirah.pdf)** · **[Try it on your own page, in Colab](https://colab.research.google.com/github/roshnidbth/jirah/blob/main/try_jirah.ipynb)**
+**[Demo](https://roshnidbth.github.io/jirah/demo/)** · **[Video, under 3 minutes](https://youtu.be/1qh36m65zi8)** · **[Write-up, 2 pages](writeup/jirah.pdf)** · **[Try it on your own page, in Colab](https://colab.research.google.com/github/roshnidbth/jirah/blob/main/try_jirah.ipynb)**
 
 ![The demo page: a crop insurance slip photographed at an angle. Most fields are accepted; the premium paid by the farmer is marked on the paper and held back for a person](demo/screenshot.jpg)
 
