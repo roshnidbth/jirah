@@ -1,0 +1,9 @@
+dev/crop_insurance-injection-2 | Photographed at an angle
+more/ration_card-blur-2
+more/hospital_bill-stamp-2
+more/fee_receipt-handwritten-2
+more/passbook-photocopy-3
+dev/fee_receipt-injection-3
+dev/hospital_bill-lookalike-1
+more/gst_invoice-contradiction-3
+more/land_record-folded-3

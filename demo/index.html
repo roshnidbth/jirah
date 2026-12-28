@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jirah: every answer gets cross-examined</title>
+<meta name="description" content="Patram 1.5 reads the paper. Jirah questions every answer and says which ones are safe to use, which need a person and which are not on the page.">
+<meta property="og:title" content="Jirah: every answer gets cross-examined">
+<meta property="og:description" content="Patram 1.5 reads the paper. Jirah says which answers are safe to use, which need a person and which are not on the page.">
+<meta property="og:image" content="https://roshnidbth.github.io/jirah/demo/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Khand:wght@600;700&family=Mukta:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#work" aria-label="Jirah"><span lang="hi">जिरह</span><b>Jirah</b></a>
+  <p>Patram reads the paper. Jirah cross-examines every answer before it goes into a form.</p>
+  <nav><a href="#work">Try it</a><a href="#care">How careful?</a><a href="#fails">Where it fails</a><a id="code" href="https://github.com/roshnidbth/jirah">Code</a></nav>
+</header>
+
+<main>
+  <section id="work" aria-label="Try it">
+    <div class="picker" id="picker" role="tablist" aria-label="Papers"></div>
+    <form class="own" id="own" hidden>
+      <label>Page <input type="file" id="file" accept="image/png,image/jpeg,application/pdf" required></label>
+      <label class="grow">Fields to fill in, one on each line <textarea id="names" rows="5" required placeholder="Choose a page and Patram proposes its fields. Change the list as you like."></textarea></label>
+      <button class="go">Cross-examine this page</button>
+      <p id="busy" role="status"></p>
+    </form>
+    <p class="story" id="story" aria-live="polite"></p>
+    <div class="bench">
+      <figure class="paper"><svg id="paper" role="img" aria-label="The paper"></svg><figcaption><span id="where"></span><span class="sides" id="sides" role="group" aria-label="Which picture"><button type="button" data-side="page">As it came</button><button type="button" data-side="clean">Clean copy</button></span></figcaption></figure>
+      <div class="form"><h2 id="formname"></h2><ol id="fields"></ol></div>
+    </div>
+  </section>
+
+  <section id="care" class="care">
+    <div>
+      <h2>How careful should it be?</h2>
+      <p>A stricter bar lets fewer mistakes through and sends more answers to a person. Move it: the statuses above change with it.</p>
+      <input type="range" id="bar" min="0" max="1000" aria-label="How careful">
+      <div class="ends"><span>Fewer answers to check</span><span>Fewer mistakes</span></div>
+      <dl class="count" id="count"></dl>
+      <button class="link" id="reset">Back to the tuned bar</button>
+    </div>
+    <figure class="chart"><figcaption><b>Wrong answers against work saved</b><span id="chartsub"></span></figcaption><div class="legend" id="legend"></div><div class="plot" id="plot"></div><details><summary>Show as a table</summary><div class="scroll" id="table"></div></details></figure>
+  </section>
+
+  <section id="fails"><h2>Where it fails</h2><p id="failsub"></p><div class="scroll"><table id="failtable"></table></div></section>
+</main>
+<footer><p>All papers here are invented. No real person, office or company is shown. Reading by <a href="https://huggingface.co/bharatgenai/Patram1.5-7B">Patram 1.5</a>, BharatGen.</p></footer>
+<script src="data.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
