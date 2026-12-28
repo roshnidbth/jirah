@@ -1,0 +1,24 @@
+name: Tests and results
+on: [push, workflow_dispatch]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install numpy opencv-python-headless requests pytest
+      - run: python -m pytest -q tests
+      - name: Print every result from Patram's saved replies
+        run: python bench/evaluate.py --out again
+      - name: The numbers must be the ones in results/results.json
+        run: |
+          python - <<'END'
+          import json
+          def numbers(folder):
+              r = json.load(open(folder + "/results.json"))
+              return [(m["method"], m["accepted"], m["abstained"], m["wrong"], round(m.get("best", 0), 3)) for m in r["methods"]], [(w["page"], w["ask"], w["said"]) for w in r["wrong"]]
+          again, saved = numbers("again"), numbers("results")
+          assert again == saved, f"the results differ:\n{again}\n{saved}"
+          print("same numbers")
+          END

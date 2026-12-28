@@ -75,10 +75,12 @@ def tradeoff(res, W=760, H=430, L=58, R=22, T=92, B=52, titles=True):
             )
     halo = 'stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"'  # text stays readable where a curve passes
     if (m := next((m for m in res["methods"] if m["method"] == "Jirah"), None)) and m["automatic"]:
-        x, y = X(m["automatic"]), min(Y(m["error"]), Y(res["risk"]))
+        x = X(m["automatic"])
+        near = [Y(b) for k in shown if k not in DOTS for a, b in res["curves"][k] if x - 165 < X(a) < x + 12]
+        y = min([Y(res["risk"]), *near]) - 14  # above every curve that passes here, with a line down to the point
         halo += ' text-anchor="end" font-weight="700"'
         o.append(
-            f'<circle cx="{x:.1f}" cy="{Y(m["error"]):.1f}" r="6" fill="{COLOUR["Jirah"]}" stroke="#fff" stroke-width="2"/><text x="{x + 6:.1f}" y="{y - 41:.1f}" {halo} fill="{INK}">{pct(m["automatic"], 1)} need no person,</text><text x="{x + 6:.1f}" y="{y - 25:.1f}" {halo} fill="{INK}">{m["wrong"]} of them wrong</text>'
+            f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y + 5:.1f}" y2="{Y(m["error"]):.1f}" stroke="{INK}"/><circle cx="{x:.1f}" cy="{Y(m["error"]):.1f}" r="6" fill="{COLOUR["Jirah"]}" stroke="#fff" stroke-width="2"/><text x="{x + 6:.1f}" y="{y - 16:.1f}" {halo} fill="{INK}">{pct(m["automatic"], 1)} need no person,</text><text x="{x + 6:.1f}" y="{y:.1f}" {halo} fill="{INK}">{m["wrong"]} of them wrong</text>'
         )
     x, y = X(1), Y(base)
     o.append(

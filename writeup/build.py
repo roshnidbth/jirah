@@ -115,6 +115,7 @@ def numbers(R):
         broken=second["broken"],
         final_wrong_n=second["final_wrong"],
         final_wrong=pct(second["final_wrong"] / R["questions"]),
+        papers_n=120 - sum(x.startswith("test/") for x in R.get("missing", [])),  # our own test papers that were read
     )
     for m in R["methods"]:
         if k := SHORT.get(m["method"]):
@@ -150,8 +151,15 @@ def numbers(R):
             re.sub(r"\W+", "_", x["name"].lower().replace("'", "")): f"{100 * (whole - x['best']):.1f}"
             for x in steps[1:]
         }
+        one = max(whole - x["best"] for x in steps[1:] if x["name"].startswith("Without"))
+        v |= {
+            "one_test": f"{100 * max(0, one):.1f}",
+            "all_tests": pct(whole, 0),
+            "only_sure": pct(steps[-1]["best"], 0),
+        }
     for c, x in R.get("traps", {}).items():
         v |= dict(zip((f"{c}_planted", f"{c}_fell", f"{c}_both", f"{c}_through"), x))
+    v["tricks_through"] = sum(R["traps"][c][3] for c in ("injection", "lookalike")) if R.get("traps") else ""
     if "point" in R:
         v["point"] = pct(R["point"]["hit"] / max(1, R["point"]["asked"]), 0)
     if "self" in R:
@@ -417,6 +425,26 @@ def readme_part(R, K):
         f"*If the perfect bar for {pct(R['risk'], 0)} wrong were known. All methods judge answers from the same run and set their bar on the same tuning pages.",
         "",
         "![Wrong answers against work saved](results/tradeoff.svg)",
+        "",
+        "### On each test set",
+        "",
+        line(("Test set", "Questions", "Patram alone wrong", "Skips a person", "Wrong among them")),
+        "|---|--:|--:|--:|--:|",
+        *(
+            line(
+                (
+                    x["method"],
+                    f"{x['questions']:,}",
+                    pct(x["patram_wrong"]),
+                    pct(x["automatic"]),
+                    f"{x['wrong']} ({pct(x['error'], 2)})",
+                )
+            )
+            for x in R["Test set"]
+            if x["method"] != "All"
+        ),
+        "",
+        "Every CORD receipt is asked for seven amounts, also for those it does not have. The last two lines split them up.",
         "",
         "### Worn papers: what is lost, and what is won back",
         "",

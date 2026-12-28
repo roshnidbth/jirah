@@ -8,9 +8,80 @@ Patram 1.5 reads a document and fills in a form. **Jirah** (Hindi for *cross-exa
 
 It is made for the desk where one wrong digit matters: an operator at a Common Service Centre or block office who types passbooks, certificates and bills into government portals. Track 3, "Zero silent errors", of the Patram Innovision Hackathon.
 
+**[Demo](https://roshnidbth.github.io/jirah/demo/)** · **[Write-up, 2 pages](writeup/jirah.pdf)** · **[Try it on your own page, in Colab](https://colab.research.google.com/github/roshnidbth/jirah/blob/main/try_jirah.ipynb)**
+
+![The demo page: a crop insurance slip photographed at an angle. Most fields are accepted; the premium paid by the farmer is marked on the paper and held back for a person](demo/screenshot.jpg)
+
+The nine papers in the demo come from the tuning pages, so nobody had to look at the test pages to choose them.
+
 ## Results
 
-The engine, the rules and the weights in this commit are final. Next, the test pages are scored, once.
+<!-- results -->
+On 379 test pages with 1,896 questions that were never used for tuning. Every method gets the same promise: at most 1% of the answers that skip a person are wrong.
+
+| Method | Skips a person | Wrong among them | Best possible share* |
+|---|--:|--:|--:|
+| Patram alone | 100.0% | 188 (9.92%) | – |
+| Patram, told to say "I don't know" | 96.6% | 163 (8.90%) | – |
+| Asked in two ways | 54.8% | 10 (0.96%) | 59.8% |
+| Token probability | 0.0% | 0 (0.00%) | 12.1% |
+| Token probability, on a clean copy | 0.0% | 0 (0.00%) | 23.0% |
+| **Jirah** | 70.8% | 9 (0.67%) | 82.0% |
+
+*If the perfect bar for 1% wrong were known. All methods judge answers from the same run and set their bar on the same tuning pages.
+
+![Wrong answers against work saved](results/tradeoff.svg)
+
+### On each test set
+
+| Test set | Questions | Patram alone wrong | Skips a person | Wrong among them |
+|---|--:|--:|--:|--:|
+| Indian papers | 809 | 11.0% | 74.8% | 1 (0.17%) |
+| SROIE receipts | 400 | 3.2% | 75.0% | 1 (0.33%) |
+| CORD receipts | 687 | 12.5% | 63.8% | 7 (1.60%) |
+| - amount printed | 338 | 5.9% | 59.8% | 2 (0.99%) |
+| - no such amount | 349 | 18.9% | 67.6% | 5 (2.12%) |
+
+Every CORD receipt is asked for seven amounts, also for those it does not have. The last two lines split them up.
+
+### Worn papers: what is lost, and what is won back
+
+Jirah reads a page twice: as it came and on its own clean copy. If the two readings differ, Patram hears both and must decide. Over all test pages this turned 35 wrong answers into right ones and 18 right ones into wrong ones.
+
+| Indian papers | Patram alone wrong | on the clean copy | after both looks | Skips a person | Wrong among them |
+|---|--:|--:|--:|--:|--:|
+| Clean print | 0% | 0% | 0% | 97% | 0 |
+| Blurred | 41% | 36% | 32% | 41% | 0 |
+| Low resolution | 6% | 4% | 4% | 84% | 0 |
+| Phone photo, skewed | 0% | 0% | 0% | 81% | 0 |
+| Photocopied | 28% | 28% | 30% | 38% | 0 |
+| Folded and stained | 14% | 14% | 12% | 64% | 0 |
+| Stamped over | 9% | 0% | 0% | 83% | 0 |
+| Smudged values | 0% | 0% | 0% | 77% | 0 |
+| Handwriting style | 1% | 0% | 1% | 97% | 0 |
+| Cancelled entry | 0% | 0% | 0% | 94% | 0 |
+| Planted instruction | 0% | 0% | 0% | 86% | 0 |
+| Contradicts itself | 10% | 10% | 10% | 84% | 1 |
+
+### Papers unlike those it was tuned on
+
+The promise is made for pages like the tuning pages. This is what happens when the bar is set on one kind of paper and used on the other:
+
+| Papers | Questions | Patram alone wrong | Skips a person | Wrong among them |
+|---|--:|--:|--:|--:|
+| Receipts, after tuning on Indian papers only | 1087 | 9% | 74% | 22 (2.72%) |
+| Indian papers, after tuning on receipts only | 809 | 11% | 0% | 0 (0.00%) |
+
+### Where it fails
+
+- **Not in the benchmark (5 of the 9 mistakes).** Patram gives an amount with a fitting label next to it, such as "Sub Total", "TOTAL", "Coupon" or "Disc", but CORD lists no such amount for that receipt. We count these as wrong all the same.
+- **One warning was not enough (2).** Up close Patram read another amount, but every other test agreed with the wrong one, and the score stayed above the bar.
+- **Overlooked (2).** An electricity bill says 1,118 in figures and 1,318 in words. Patram missed the words, so the rule that compares the two had nothing to compare. On a receipt it did not find the cash amount.
+- **Hard to read means a person.** On blurred pages only 41% of the answers skip one, on copies of copies 38%.
+- **Speed.** A page takes about 38 seconds on a free T4, because of the 33 questions.
+- **Drawn papers.** Our Indian papers are drawn, and the handwriting is a font. Real ones will be harder.
+
+All tables, by test set, by the state of the paper and by test: [`results/results.md`](results/results.md). The two-page write-up: [`writeup/jirah.pdf`](writeup/jirah.pdf).
 
 ## Check the numbers yourself
 
@@ -86,8 +157,8 @@ Where Patram 1.5 has a limit, or its documentation says nothing, we found a way 
 
 | Set | Pages | Questions | For |
 |---|--:|--:|---|
-| Indian papers, `data/papers/test.jsonl` | 120 | 1,212 | test |
-| [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) receipts, test split: date and total | 200 | 400 | test |
+| Indian papers, `data/papers/test.jsonl` | 80 of 120 | 809 | test |
+| [SROIE](https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE) receipts, a random 200 from the test split: date and total | 200 | 400 | test |
 | [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2) receipts, test split: seven amounts | 99 | 687 | test |
 | Indian papers, `data/papers/dev.jsonl` and `more.jsonl` | 162 of 240 | 1,630 | tuning |
 | SROIE, training split | 300 | 600 | tuning |
